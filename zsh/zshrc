@@ -102,6 +102,7 @@ export NVM_DIR="$HOME/.nvm"
 
 # OpenClaw Completion
 [ -s "$HOME/.openclaw/completions/openclaw.zsh" ] && source "$HOME/.openclaw/completions/openclaw.zsh"
+export PATH="$HOME/.npm-global/bin:$PATH"
 
 # bun completions
 [ -s "/Users/gaz/.bun/_bun" ] && source "/Users/gaz/.bun/_bun"
