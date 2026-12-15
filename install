@@ -29,5 +29,40 @@ for conf in ${DEFAULT_CONFIG_PREFIX} ${@}; do
         -c "${conf}${CONFIG_SUFFIX}"
 done
 
+# Install Nerd Fonts with Homebrew (macOS only). Problems here only warn, so
+# they never fail the rest of the install.
+install_nerd_fonts() {
+    local brew_bin cask
+    local casks=(
+        font-meslo-lg-nerd-font
+        font-annotationmono-nerd-font
+    )
 
+    # brew may not be on PATH yet on a fresh machine
+    brew_bin="$(command -v brew || true)"
+    if [[ -z "${brew_bin}" ]]; then
+        for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+            [[ -x "${brew_bin}" ]] && break
+            brew_bin=""
+        done
+    fi
+    if [[ -z "${brew_bin}" ]]; then
+        echo "Homebrew not found, skipping Nerd Fonts (see https://brew.sh)" >&2
+        return 0
+    fi
 
+    for cask in "${casks[@]}"; do
+        if "${brew_bin}" list --cask "${cask}" >/dev/null 2>&1; then
+            echo "${cask} is already installed"
+            continue
+        fi
+        echo "Installing ${cask}"
+        # --adopt takes over identical fonts that were installed by hand
+        "${brew_bin}" install --cask --adopt "${cask}" ||
+            echo "Could not install ${cask}" >&2
+    done
+}
+
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    install_nerd_fonts
+fi
