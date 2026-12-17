@@ -8,6 +8,7 @@
 
 - link:
     ~/.zshrc: zsh/zshrc
+    ~/.zprofile: zsh/zprofile
     ~/.zinit: zsh/zinit
     ~/.p10k.zsh: zsh/p10k.zsh
     ~/.tmux.conf: tmux/dottmux/.tmux.conf
