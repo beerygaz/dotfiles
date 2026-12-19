@@ -396,6 +396,8 @@ set -g mouse on
 set -g prefix `
 bind-key ` send-prefix
 # -- Windows ------
+bind n next-window
+bind p previous-window
 bind | split-window -h
 bind - split-window -v
 # 

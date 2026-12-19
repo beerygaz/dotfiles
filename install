@@ -9,6 +9,27 @@ BASEDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="${BASEDIR}/dotbot-plugins"
 CONFIG_SUFFIX=".conf.yaml"
 
+report_missing_dependencies() {
+    local dependency
+    local dependencies=(git zsh tmux vim fastfetch fasd)
+    if [[ "$OSTYPE" == linux* ]]; then
+        dependencies+=(multitail)
+    fi
+
+    for dependency in "${dependencies[@]}"; do
+        if ! command -v "${dependency}" >/dev/null 2>&1; then
+            printf 'Warning: %s is missing from PATH\n' "${dependency}" >&2
+        fi
+    done
+
+    if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then
+        printf 'Warning: Dotbot needs Python 3, but no Python executable was found in PATH\n' >&2
+    fi
+}
+
+# Report what is missing at the end of setup, even if a step fails.
+trap report_missing_dependencies EXIT
+
 cd "${BASEDIR}"
 git -C "${DOTBOT_DIR}" submodule sync --quiet --recursive
 git submodule update --init --recursive "${DOTBOT_DIR}"
