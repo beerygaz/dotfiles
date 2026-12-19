@@ -15,7 +15,7 @@
     ~/.tmux.conf.local: tmux/tmux.conf.local
     ~/.vim: vim
     ~/.vimrc: vim/vimrc
-    ~/.tmux/plugins: 
+    ~/.tmux/plugins:
       path: tmux/plugins
       create: true
     ~/.config/fastfetch/config.jsonc:

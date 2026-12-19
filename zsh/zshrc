@@ -11,7 +11,8 @@
 # carries on loading as normal.
 if [[ -o interactive && -n "$SSH_TTY" && -z "$TMUX" && -z "$NO_TMUX" \
       && "$TERM_PROGRAM" != vscode ]] && (( $+commands[tmux] )); then
-  tmux new-session -A -s main && exit
+  # SSH may start with a non-UTF-8 locale even when the terminal supports UTF-8.
+  tmux -u new-session -A -s main && exit
 fi
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
