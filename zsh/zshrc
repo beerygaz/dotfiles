@@ -1,3 +1,19 @@
+# Remote hosts: attach to (or create) the tmux session "main" on interactive SSH
+# logins. Runs first so nothing else loads in the outer shell.
+#   - ~/.zshrc is only read by interactive shells, so scp, rsync, Ansible and
+#     `ssh host cmd` never get here; the -o interactive test is a second guard.
+#   - SSH_TTY is only set when ssh allocated a terminal (not for `ssh -T`).
+#   - TMUX is set inside tmux, so panes and windows don't nest another tmux.
+#   - VS Code's integrated terminal is skipped (TERM_PROGRAM=vscode).
+#   - Opt out per host with `export NO_TMUX=1` in ~/.zprofile.local, or per
+#     login with `ssh -t host NO_TMUX=1 zsh -l`.
+# Detaching (prefix d) ends the SSH session; if tmux fails to start, the shell
+# carries on loading as normal.
+if [[ -o interactive && -n "$SSH_TTY" && -z "$TMUX" && -z "$NO_TMUX" \
+      && "$TERM_PROGRAM" != vscode ]] && (( $+commands[tmux] )); then
+  tmux new-session -A -s main && exit
+fi
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
