@@ -1,6 +1,1 @@
-- shell:
-    - command: sudo apt update && sudo apt install -y multitail zsh fastfetch zoxide fzf
-      description: Installing APT packages
-      stdin: true
-      stdout: true
-      stderr: true
+- apt: [multitail, zsh, zoxide, fzf]

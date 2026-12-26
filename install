@@ -48,10 +48,57 @@ fi
 
 for conf in "${DEFAULT_CONFIG_PREFIX[@]}" "$@"; do
     echo "Executing ${conf}${CONFIG_SUFFIX}"
-    "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" \
-        "${PLUGIN_ARGS[@]}" \
-        -c "${conf}${CONFIG_SUFFIX}"
+    if [[ "$OSTYPE" == linux* && "$conf" == "packages" ]]; then
+        sudo "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" \
+            "${PLUGIN_ARGS[@]}" \
+            -c "${conf}${CONFIG_SUFFIX}"
+    else
+        "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" \
+            "${PLUGIN_ARGS[@]}" \
+            -c "${conf}${CONFIG_SUFFIX}"
+    fi
 done
+
+install_linux_fastfetch() {
+    local arch package python_bin tmpfile status
+
+    if command -v fastfetch >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if LC_ALL=C apt-cache policy fastfetch | \
+        awk '$1 == "Candidate:" && $2 != "(none)" { found = 1 } END { exit !found }'; then
+        echo "Installing fastfetch with the APT plugin"
+        sudo "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" \
+            "${PLUGIN_ARGS[@]}" -c "fastfetch${CONFIG_SUFFIX}"
+        return
+    fi
+
+    case "$(dpkg --print-architecture)" in
+        amd64) arch=amd64 ;;
+        arm64) arch=aarch64 ;;
+        armhf) arch=armv7l ;;
+        i386) arch=i686 ;;
+        ppc64el) arch=ppc64le ;;
+        riscv64|s390x) arch="$(dpkg --print-architecture)" ;;
+        *) echo "No supported fastfetch release for this architecture" >&2; return 1 ;;
+    esac
+
+    python_bin="$(command -v python3 || command -v python)"
+    tmpfile="$(mktemp "${TMPDIR:-/tmp}/fastfetch.XXXXXXXX.deb")"
+    package="https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-${arch}.deb"
+    echo "Installing fastfetch from its official GitHub release"
+    status=0
+    "${python_bin}" -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' \
+        "${package}" "${tmpfile}" &&
+        sudo apt install -y "${tmpfile}" || status=$?
+    rm -f "${tmpfile}"
+    return "${status}"
+}
+
+if [[ "$OSTYPE" == linux* ]]; then
+    install_linux_fastfetch
+fi
 
 # Install navigation tools with Homebrew on macOS; Linux uses packages.conf.yaml.
 install_navigation_tools() {
