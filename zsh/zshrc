@@ -56,7 +56,6 @@ zinit ice depth=1
 zinit load $HOME/.dotfiles/zsh/plugins/zsh-users---zsh-autosuggestions
 zinit snippet OMZP::common-aliases
 zinit snippet OMZP::sudo
-zinit snippet OMZP::fasd
 zinit snippet OMZP::colored-man-pages
 
 # Fix home/end on mac in zsh
@@ -126,6 +125,11 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# zoxide's zi command uses fzf for interactive directory selection.
+if (( $+commands[zoxide] )); then
+  zinit snippet OMZP::zoxide
+fi
 
 # Host-local overrides (untracked)
 if [[ -f "$HOME/.zshrc.local" && -r "$HOME/.zshrc.local" ]]; then

@@ -2,7 +2,10 @@
 
 set -e
 
-DEFAULT_CONFIG_PREFIX=("default" "packages")
+DEFAULT_CONFIG_PREFIX=("default")
+if [[ "$OSTYPE" == linux* ]]; then
+    DEFAULT_CONFIG_PREFIX+=("packages")
+fi
 DOTBOT_DIR="dotbot"
 DOTBOT_BIN="bin/dotbot"
 BASEDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +14,7 @@ CONFIG_SUFFIX=".conf.yaml"
 
 report_missing_dependencies() {
     local dependency
-    local dependencies=(git zsh tmux vim fastfetch fasd)
+    local dependencies=(git zsh tmux vim fastfetch zoxide fzf)
     if [[ "$OSTYPE" == linux* ]]; then
         dependencies+=(multitail)
     fi
@@ -33,7 +36,7 @@ trap report_missing_dependencies EXIT
 cd "${BASEDIR}"
 git -C "${DOTBOT_DIR}" submodule sync --quiet --recursive
 git submodule update --init --recursive "${DOTBOT_DIR}"
-echo "Found ${DEFAULT_CONFIG_PREFIX}"
+echo "Found ${DEFAULT_CONFIG_PREFIX[*]}"
 PLUGIN_ARGS=(
     --plugin-dir "${PLUGIN_DIR}/dotbot-apt"
     --plugin-dir "${PLUGIN_DIR}/dotbot-git"
@@ -43,12 +46,34 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     PLUGIN_ARGS+=(--plugin-dir "${PLUGIN_DIR}/dotbot-brew")
 fi
 
-for conf in ${DEFAULT_CONFIG_PREFIX} ${@}; do
+for conf in "${DEFAULT_CONFIG_PREFIX[@]}" "$@"; do
     echo "Executing ${conf}${CONFIG_SUFFIX}"
     "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" \
         "${PLUGIN_ARGS[@]}" \
         -c "${conf}${CONFIG_SUFFIX}"
 done
+
+# Install navigation tools with Homebrew on macOS; Linux uses packages.conf.yaml.
+install_navigation_tools() {
+    local brew_bin package
+    brew_bin="$(command -v brew || true)"
+    if [[ -z "${brew_bin}" ]]; then
+        for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+            [[ -x "${brew_bin}" ]] && break
+            brew_bin=""
+        done
+    fi
+    if [[ -z "${brew_bin}" ]]; then
+        echo "Homebrew not found, skipping zoxide and fzf (see https://brew.sh)" >&2
+        return 0
+    fi
+
+    for package in zoxide fzf; do
+        if ! "${brew_bin}" list --versions "${package}" >/dev/null 2>&1; then
+            "${brew_bin}" install "${package}" || return 1
+        fi
+    done
+}
 
 # Install Nerd Fonts with Homebrew (macOS only). Problems here only warn, so
 # they never fail the rest of the install.
@@ -85,5 +110,15 @@ install_nerd_fonts() {
 }
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
+    install_navigation_tools
     install_nerd_fonts
 fi
+
+# Cache the snippet during setup so its first download doesn't interrupt the prompt.
+PATH="/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:${HOME}/.linuxbrew/bin:${PATH}" \
+    zsh -f -c '
+        if (( $+commands[zoxide] )); then
+            source "$HOME/.zinit/zinit.zsh"
+            zinit snippet OMZP::zoxide
+        fi
+    ' || echo "Warning: could not pre-install the zoxide snippet" >&2
