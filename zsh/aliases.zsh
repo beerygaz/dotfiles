@@ -19,6 +19,16 @@ elif (( $+commands[batcat] )); then
 fi
 alias dps='docker ps --format "table {{.Image}}\t{{.Ports}}\t{{.Names}}"'
 
+tmux() {
+    if (( $# )); then
+        command tmux "$@"
+    elif command tmux has-session 2>/dev/null; then
+        command tmux attach-session
+    else
+        command tmux new-session
+    fi
+}
+
 # Dotfiles management helpers
 dotstatus() {
     local repo="${DOTFILES_DIR:-$HOME/.dotfiles}"
