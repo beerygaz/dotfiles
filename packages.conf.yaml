@@ -1,3 +1,6 @@
-- sudo: 
-  - apt: [multitail, zsh, fastfetch, zoxide, fzf]
- #- apt: [multitail, zsh, bat, tmux, zoxide, fzf, htop, ntop]
+- shell:
+    - command: sudo apt update && sudo apt install -y multitail zsh fastfetch zoxide fzf
+      description: Installing APT packages
+      stdin: true
+      stdout: true
+      stderr: true
