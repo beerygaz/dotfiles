@@ -1,3 +1,1 @@
-- sudo: 
-  - apt: [multitail, zsh, fastfetch]
- #- apt: [multitail, zsh, bat, tmux, fasd, htop, ntop]
+- apt: [multitail, zsh, zoxide, fzf]
