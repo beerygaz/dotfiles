@@ -166,6 +166,8 @@ PATH="/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:${HOME}/.l
     zsh -f -c '
         if (( $+commands[zoxide] )); then
             source "$HOME/.zinit/zinit.zsh"
+            # Let zoxide define zi for interactive directory selection.
+            unalias zi 2>/dev/null || true
             zinit snippet OMZP::zoxide
         fi
     ' || echo "Warning: could not pre-install the zoxide snippet" >&2
